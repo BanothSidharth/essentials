@@ -856,6 +856,9 @@ class IslandCoordinator(
         IslandMotion.speed = settings.getIslandAnimationSpeed().coerceIn(0.5f, 1.5f)
         spec.value = IslandLayoutSpec(
             cameraDiameter = (geo.diameter / density).dp,
+            cameraWidth = (geo.notchWidth / density).dp,
+            cameraCorner = (geo.notchCorner / density).dp,
+            notchShape = geo.notchShape,
             cameraGap = (geo.gap / density).dp,
             contentGap = (geo.contentGap / density).dp,
             verticalGap = (geo.verticalGap / density).dp,
@@ -1166,6 +1169,11 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_CAMERA_OFFSET_X,
             SettingsRepository.KEY_ISLAND_CAMERA_OFFSET_Y,
             SettingsRepository.KEY_ISLAND_CAMERA_SIZE,
+            SettingsRepository.KEY_ISLAND_NOTCH_SHAPE,
+            SettingsRepository.KEY_ISLAND_NOTCH_WIDTH,
+            SettingsRepository.KEY_ISLAND_NOTCH_HEIGHT,
+            SettingsRepository.KEY_ISLAND_NOTCH_CORNER,
+            SettingsRepository.KEY_ISLAND_NOTCH_OFFSET_Y,
             SettingsRepository.KEY_ISLAND_MAX_WIDTH,
             SettingsRepository.KEY_ISLAND_PEEK_WIDTH,
             SettingsRepository.KEY_ISLAND_CUTOUT_GAP,

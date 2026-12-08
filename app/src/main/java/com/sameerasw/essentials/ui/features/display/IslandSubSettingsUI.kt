@@ -45,6 +45,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import android.content.Context
+import androidx.compose.foundation.layout.Row
+import com.sameerasw.essentials.island.service.CameraGeometryResolver
+import com.sameerasw.essentials.island.state.NotchShape
 import com.sameerasw.essentials.island.ui.IslandBackdropBlurSupport
 import com.sameerasw.essentials.FeatureSettingsActivity
 import com.sameerasw.essentials.R
@@ -212,6 +216,8 @@ fun IslandPlacementSettingsUI(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+
+            NotchShapeCard(viewModel = viewModel, highlightSetting = highlightSetting)
 
             LaunchedEffect(Unit) {
                 if (viewModel.isIslandAutoDetect.value) viewModel.autoAlignIslandWithCamera(context)
@@ -1917,3 +1923,173 @@ private fun formatCatchUp(ms: Long, infinityText: String): String =
         ms < 60_000 -> "${ms / 1000}s"
         else -> "${ms / 60_000}m"
     }
+
+private data class DetectedNotch(
+    val shape: NotchShape,
+    val widthDp: Int,
+    val heightDp: Int,
+)
+
+private fun detectNotch(context: Context): DetectedNotch? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+    val wm = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager ?: return null
+    val rect = CameraGeometryResolver.cutoutBounds(wm) ?: return null
+    val density = context.resources.displayMetrics.density
+    return DetectedNotch(
+        shape = CameraGeometryResolver.detectShape(wm) ?: NotchShape.PunchHole,
+        widthDp = (rect.width() / density).roundToInt(),
+        heightDp = (rect.height() / density).roundToInt(),
+    )
+}
+
+@Composable
+private fun notchShapeLabel(shape: NotchShape): String = when (shape) {
+    NotchShape.Auto -> stringResource(R.string.label_auto)
+    NotchShape.PunchHole -> stringResource(R.string.island_notch_shape_punch_hole)
+    NotchShape.Waterdrop -> stringResource(R.string.island_notch_shape_waterdrop)
+    NotchShape.Pill -> stringResource(R.string.island_notch_shape_pill)
+    NotchShape.WideNotch -> stringResource(R.string.island_notch_shape_wide)
+}
+
+@Composable
+private fun NotchShapeCard(
+    viewModel: MainViewModel,
+    highlightSetting: String?,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val configuration = LocalConfiguration.current
+    val detected = remember(configuration.screenWidthDp, configuration.screenHeightDp, configuration.orientation) {
+        detectNotch(context)
+    }
+    val shapeLabels = NotchShape.presets.associateWith { notchShapeLabel(it) }
+    val selected = viewModel.islandNotchShape.value
+    val effectiveShape = selected.resolve(detected?.shape ?: NotchShape.PunchHole)
+    val custom = viewModel.islandNotchWidth.value > 0f || viewModel.islandNotchHeight.value > 0f
+    val defaultWidth = detected?.widthDp?.toFloat() ?: 32f
+    val defaultHeight = detected?.heightDp?.toFloat() ?: 26f
+    val defaultCorner = if (effectiveShape == NotchShape.Waterdrop) 0f else defaultHeight / 2f
+
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+                .padding(top = 12.dp)
+                .highlight("island_notch_shape", highlightSetting),
+        ) {
+            TranslatableText(
+                stringResId = R.string.island_notch_shape_title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            Text(
+                text = stringResource(R.string.island_notch_shape_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            SegmentedPicker(
+                items = NotchShape.presets,
+                selectedItem = selected,
+                onItemSelected = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandNotchShape(it)
+                },
+                labelProvider = { shapeLabels[it].orEmpty() },
+                title = R.string.island_notch_shape_title,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = detected?.let {
+                    stringResource(R.string.island_notch_detected, notchShapeLabel(it.shape), it.widthDp, it.heightDp)
+                } ?: stringResource(R.string.island_notch_none),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
+        RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_rounded_corner_24,
+                title = stringResource(R.string.island_notch_tune_title),
+                description = stringResource(R.string.island_notch_tune_desc),
+                isChecked = custom,
+                onCheckedChange = { enabled ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    if (enabled) {
+                        viewModel.setIslandNotchWidth(defaultWidth)
+                        viewModel.setIslandNotchHeight(defaultHeight)
+                        viewModel.setIslandNotchCorner(defaultCorner)
+                        viewModel.setIslandNotchOffsetY(0f)
+                    } else {
+                        viewModel.setIslandNotchWidth(0f)
+                        viewModel.setIslandNotchHeight(0f)
+                        viewModel.setIslandNotchCorner(-1f)
+                        viewModel.setIslandNotchOffsetY(0f)
+                    }
+                },
+                modifier = Modifier.highlight("island_notch_tune", highlightSetting),
+            )
+
+            AnimatedVisibility(
+                visible = custom,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_notch_width_title),
+                        value = viewModel.islandNotchWidth.floatValue.coerceAtLeast(1f),
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandNotchWidth(it)
+                        },
+                        valueRange = 8f..120f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_arrows_outward_24,
+                        valueFormatter = { "%.0f dp".format(it) },
+                    )
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_notch_height_title),
+                        value = viewModel.islandNotchHeight.floatValue.coerceAtLeast(1f),
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandNotchHeight(it)
+                        },
+                        valueRange = 8f..120f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_arrows_outward_24,
+                        valueFormatter = { "%.0f dp".format(it) },
+                    )
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_notch_corner_title),
+                        value = viewModel.islandNotchCorner.floatValue.coerceIn(0f, 30f),
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandNotchCorner(it)
+                        },
+                        valueRange = 0f..30f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_rounded_corner_24,
+                        valueFormatter = { "%.0f dp".format(it) },
+                    )
+                    ConfigSliderItem(
+                        title = stringResource(R.string.island_notch_offset_y_title),
+                        value = viewModel.islandNotchOffsetY.floatValue.coerceIn(0f, 24f),
+                        onValueChange = {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandNotchOffsetY(it)
+                        },
+                        valueRange = 0f..24f,
+                        increment = 1f,
+                        iconRes = R.drawable.rounded_border_top_24,
+                        valueFormatter = { "%.0f dp".format(it) },
+                    )
+                }
+            }
+        }
+    }
+}

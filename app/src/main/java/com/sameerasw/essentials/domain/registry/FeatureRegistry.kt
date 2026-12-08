@@ -837,6 +837,18 @@ object FeatureRegistry {
                 searchableSettings =
                     listOf(
                         SearchSetting(
+                            R.string.island_notch_shape_title,
+                            R.string.island_notch_shape_desc,
+                            "island_notch_shape",
+                            R.array.keywords_notch,
+                        ),
+                        SearchSetting(
+                            R.string.island_notch_tune_title,
+                            R.string.island_notch_tune_desc,
+                            "island_notch_tune",
+                            R.array.keywords_notch,
+                        ),
+                        SearchSetting(
                             R.string.island_show_time_title,
                             R.string.island_show_time_title,
                             "island_show_time_battery",

@@ -41,6 +41,7 @@ import com.sameerasw.essentials.domain.model.TrackedRepo
 import com.sameerasw.essentials.domain.model.github.GitHubUser
 import com.sameerasw.essentials.domain.modes.ModesRepository
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
+import com.sameerasw.essentials.island.state.NotchShape
 import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import com.sameerasw.essentials.ui.core.pickers.NetworkType
 import com.sameerasw.essentials.utils.DuoBatteryLevels
@@ -634,6 +635,11 @@ class SettingsRepository(
         const val KEY_ISLAND_CAMERA_OFFSET_X = "island_camera_offset_x"
         const val KEY_ISLAND_CAMERA_OFFSET_Y = "island_camera_offset_y"
         const val KEY_ISLAND_CAMERA_SIZE = "island_camera_size"
+        const val KEY_ISLAND_NOTCH_SHAPE = "island_notch_shape"
+        const val KEY_ISLAND_NOTCH_WIDTH = "island_notch_width"
+        const val KEY_ISLAND_NOTCH_HEIGHT = "island_notch_height"
+        const val KEY_ISLAND_NOTCH_CORNER = "island_notch_corner"
+        const val KEY_ISLAND_NOTCH_OFFSET_Y = "island_notch_offset_y"
         const val KEY_ISLAND_MAX_WIDTH = "island_max_width"
         const val KEY_ISLAND_PEEK_WIDTH = "island_peek_width"
         const val KEY_ISLAND_CUTOUT_GAP = "island_cutout_gap"
@@ -4552,6 +4558,27 @@ class SettingsRepository(
 
     fun getIslandCameraSize(): Float = getCameraPlacementFloat(KEY_ISLAND_CAMERA_SIZE, 1.0f, isIslandOrientationProfilesEnabled())
     fun setIslandCameraSize(value: Float) = setCameraPlacementFloat(KEY_ISLAND_CAMERA_SIZE, value, isIslandOrientationProfilesEnabled())
+
+    // Notch shape presets. Shape overrides what the cutout is classified as, the size keys override
+    // the measured footprint (0 = follow the real cutout, corner -1 = follow the shape preset).
+    fun getIslandNotchShape(): NotchShape = NotchShape.fromId(
+        getCameraPlacementString(KEY_ISLAND_NOTCH_SHAPE, NotchShape.ID_AUTO, isIslandOrientationProfilesEnabled()),
+    )
+
+    fun setIslandNotchShape(shape: NotchShape) =
+        setCameraPlacementString(KEY_ISLAND_NOTCH_SHAPE, shape.id, isIslandOrientationProfilesEnabled())
+
+    fun getIslandNotchWidth(): Float = getCameraPlacementFloat(KEY_ISLAND_NOTCH_WIDTH, 0f, isIslandOrientationProfilesEnabled())
+    fun setIslandNotchWidth(value: Float) = setCameraPlacementFloat(KEY_ISLAND_NOTCH_WIDTH, value, isIslandOrientationProfilesEnabled())
+
+    fun getIslandNotchHeight(): Float = getCameraPlacementFloat(KEY_ISLAND_NOTCH_HEIGHT, 0f, isIslandOrientationProfilesEnabled())
+    fun setIslandNotchHeight(value: Float) = setCameraPlacementFloat(KEY_ISLAND_NOTCH_HEIGHT, value, isIslandOrientationProfilesEnabled())
+
+    fun getIslandNotchCorner(): Float = getCameraPlacementFloat(KEY_ISLAND_NOTCH_CORNER, -1f, isIslandOrientationProfilesEnabled())
+    fun setIslandNotchCorner(value: Float) = setCameraPlacementFloat(KEY_ISLAND_NOTCH_CORNER, value, isIslandOrientationProfilesEnabled())
+
+    fun getIslandNotchOffsetY(): Float = getCameraPlacementFloat(KEY_ISLAND_NOTCH_OFFSET_Y, 0f, isIslandOrientationProfilesEnabled())
+    fun setIslandNotchOffsetY(value: Float) = setCameraPlacementFloat(KEY_ISLAND_NOTCH_OFFSET_Y, value, isIslandOrientationProfilesEnabled())
 
     fun getIslandMaxWidth(): Float = getDisplayFloat(KEY_ISLAND_MAX_WIDTH, 360f)
     fun setIslandMaxWidth(value: Float) = putDisplayFloat(KEY_ISLAND_MAX_WIDTH, value)

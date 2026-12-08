@@ -1975,6 +1975,14 @@
         <item>vibration</item>
         <item>feel</item>
     </string-array>
+    <string-array name="keywords_notch">
+        <item>notch</item>
+        <item>cutout</item>
+        <item>island shape</item>
+        <item>waterdrop</item>
+        <item>punch hole</item>
+        <item>dynamic island</item>
+    </string-array>
     <string-array name="keywords_battery">
         <item>battery</item>
         <item>charge</item>
@@ -3387,6 +3395,20 @@
     <string name="island_camera_offset_x_title">Horizontal position</string>
     <string name="island_camera_offset_y_title">Vertical position</string>
     <string name="island_camera_size_title">Camera size</string>
+    <string name="island_notch_shape_title">Notch shape</string>
+    <string name="island_notch_shape_desc">The island hugs your display cutout. Force a family if auto-detect reads the wrong outline.</string>
+    <string name="island_notch_shape_punch_hole">Punch hole</string>
+    <string name="island_notch_shape_waterdrop">U-notch</string>
+    <string name="island_notch_shape_pill">Pill</string>
+    <string name="island_notch_shape_wide">Wide</string>
+    <string name="island_notch_detected">Detected %1$s notch · %2$s × %3$s dp</string>
+    <string name="island_notch_none">No cutout detected on this display</string>
+    <string name="island_notch_width_title">Notch width</string>
+    <string name="island_notch_height_title">Notch height</string>
+    <string name="island_notch_corner_title">Notch corner radius</string>
+    <string name="island_notch_offset_y_title">Notch vertical offset</string>
+    <string name="island_notch_tune_title">Tune notch size</string>
+    <string name="island_notch_tune_desc">Override the measured cutout when the island sits too wide or too tall</string>
     <string name="island_max_width_title">Maximum width</string>
     <string name="island_peek_width_title">Peek width</string>
     <string name="island_max_width_desc">Limit expanded width across the screen</string>
