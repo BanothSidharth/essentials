@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island.ui
 
 import com.sameerasw.essentials.island.state.CameraAnchor
+import com.sameerasw.essentials.island.state.NotchShape
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -9,6 +10,11 @@ import androidx.compose.ui.unit.dp
 @Immutable
 data class IslandLayoutSpec(
     val cameraDiameter: Dp = 28.dp,
+    /** Real notch footprint. Wider than [cameraDiameter] on U shaped and capsule notches. */
+    val cameraWidth: Dp = cameraDiameter,
+    /** Top corner radius of the compact silhouette, so the pill can continue the notch outline. */
+    val cameraCorner: Dp = cameraDiameter / 2,
+    val notchShape: NotchShape = NotchShape.PunchHole,
     val cameraGap: Dp = 6.dp,
     val contentGap: Dp = 6.dp,
     val verticalGap: Dp = 6.dp,
@@ -66,7 +72,7 @@ data class IslandLayoutSpec(
     val iconMaterialYou: Boolean = true,
 ) {
     val compactHeight: Dp get() = cameraDiameter + verticalGap * 2
-    val cameraSlotWidth: Dp get() = (cameraDiameter + cameraGap * 2) * cameraPresence
+    val cameraSlotWidth: Dp get() = (cameraWidth + cameraGap * 2) * cameraPresence
     val cellSize: Dp get() = (cameraDiameter + (verticalGap - contentGap) * 2).coerceAtLeast(cameraDiameter * 0.5f)
     val cellSpacing: Dp get() = contentGap
     val edgeInset: Dp get() = compactHeight * OPTICAL_INSET_RATIO * (contentGap / 6.dp)

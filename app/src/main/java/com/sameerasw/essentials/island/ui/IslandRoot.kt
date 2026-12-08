@@ -246,6 +246,7 @@ private fun IslandRootContent(
         targetSpec.copy(
             cameraPresence = if (targetSpec.bondRemoveGap) presence * (1f - bond) else presence,
             cameraDiameter = targetSpec.cameraDiameter * (1f + (targetSpec.bondScale - 1f) * bond),
+            cameraWidth = targetSpec.cameraWidth * (1f + (targetSpec.bondScale - 1f) * bond),
             verticalGap = targetSpec.verticalGap + (3.5.dp - targetSpec.verticalGap) * bond,
             cameraGap = when {
                 targetSpec.bondKeepGap -> targetSpec.cameraGap
@@ -260,14 +261,15 @@ private fun IslandRootContent(
     state.items.forEach { (k, v) -> lastItems[k] = v }
 
     val compactHeightPx = with(density) { spec.compactHeight.toPx() }
+    val compactTopCornerPx = with(density) { spec.cameraCorner.toPx() }
     val surfaceTopPx = with(density) { spec.surfaceTop.roundToPx() }
     val expandedCornerPx = with(density) { spec.expandedCorner.toPx() }
     val seamCornerPx = with(density) { IslandAttachment.SEAM_CORNER.toPx() }
     val attachmentPresence = remember { Animatable(0f) }
-    val surfaceShape = remember(compactHeightPx, expandedCornerPx, seamCornerPx) {
+    val surfaceShape = remember(compactHeightPx, compactTopCornerPx, expandedCornerPx, seamCornerPx) {
         object : Shape {
             override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-                seamedSurfaceOutline(size, compactHeightPx, expandedCornerPx, seamCornerPx, attachmentPresence.value)
+                seamedSurfaceOutline(size, compactHeightPx, compactTopCornerPx, expandedCornerPx, seamCornerPx, attachmentPresence.value)
         }
     }
 
@@ -406,7 +408,7 @@ private fun IslandRootContent(
             effectShadow.animateTo(0f, motionTween((spec.pulseDurationMs - 250).coerceAtLeast(100), easing = LinearEasing))
         }
     }
-    val minSurfaceWidth = with(density) { (if (spec.cameraPresence <= 0f) spec.cellSize + spec.cellSpacing * 2 else spec.cameraDiameter).roundToPx() }
+    val minSurfaceWidth = with(density) { (if (spec.cameraPresence <= 0f) spec.cellSize + spec.cellSpacing * 2 else spec.cameraWidth).roundToPx() }
     val minSurfaceHeight = with(density) { spec.compactHeight.roundToPx() }
     val fallbackCompact = with(density) {
         IntSize((spec.cameraSlotWidth + spec.compactHeight * 2).roundToPx(), spec.compactHeight.roundToPx())
@@ -1386,8 +1388,8 @@ private fun IslandRootContent(
                     // Corner follows the live height so it can never outrun the size animation.
                     val seam = attachmentSeam()
                     shape = when {
-                        bond > 0f -> bondedShape(bond, compactHeightPx, expandedCornerPx)
-                        seam > 0f -> seamedSurfaceShape(compactHeightPx, expandedCornerPx, seamCornerPx, seam)
+                        bond > 0f -> bondedShape(bond, compactHeightPx, compactTopCornerPx, expandedCornerPx)
+                        seam > 0f -> seamedSurfaceShape(compactHeightPx, compactTopCornerPx, expandedCornerPx, seamCornerPx, seam)
                         else -> surfaceShape
                     }
                     clip = true
@@ -2072,23 +2074,45 @@ private fun surfaceCornerPx(height: Float, compactHeightPx: Float, expandedCorne
 
 private fun seamCorner(corner: Float, seamCornerPx: Float, seam: Float): Float = corner + (minOf(seamCornerPx, corner) - corner) * seam
 
-private fun seamedSurfaceOutline(size: Size, compactHeightPx: Float, expandedCornerPx: Float, seamCornerPx: Float, seam: Float): Outline {
+private fun surfaceTopCornerPx(height: Float, compactHeightPx: Float, compactTopCornerPx: Float, expandedCornerPx: Float): Float {
+    // Cubic so a notch hugging top stays flush through the compact/line stages and only rounds out
+    // once the surface has really grown into a card.
+    val t = ((height - compactHeightPx) / (compactHeightPx * 2f)).coerceIn(0f, 1f)
+    val corner = compactTopCornerPx + (expandedCornerPx - compactTopCornerPx) * t * t * t
+    return corner.coerceIn(0f, height / 2f)
+}
+
+private fun seamedSurfaceOutline(
+    size: Size,
+    compactHeightPx: Float,
+    compactTopCornerPx: Float,
+    expandedCornerPx: Float,
+    seamCornerPx: Float,
+    seam: Float,
+): Outline {
     val r = surfaceCornerPx(size.height, compactHeightPx, expandedCornerPx)
-    val top = CornerRadius(r)
+    val top = CornerRadius(surfaceTopCornerPx(size.height, compactHeightPx, compactTopCornerPx, expandedCornerPx))
     val bottom = CornerRadius(seamCorner(r, seamCornerPx, seam.coerceIn(0f, 1f)))
     return Outline.Rounded(RoundRect(size.toRect(), top, top, bottom, bottom))
 }
 
-private fun seamedSurfaceShape(compactHeightPx: Float, expandedCornerPx: Float, seamCornerPx: Float, seam: Float): Shape = object : Shape {
+private fun seamedSurfaceShape(
+    compactHeightPx: Float,
+    compactTopCornerPx: Float,
+    expandedCornerPx: Float,
+    seamCornerPx: Float,
+    seam: Float,
+): Shape = object : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
-        seamedSurfaceOutline(size, compactHeightPx, expandedCornerPx, seamCornerPx, seam)
+        seamedSurfaceOutline(size, compactHeightPx, compactTopCornerPx, expandedCornerPx, seamCornerPx, seam)
 }
 
-private fun bondedShape(progress: Float, compactHeightPx: Float, expandedCornerPx: Float): Shape = object : Shape {
+private fun bondedShape(progress: Float, compactHeightPx: Float, compactTopCornerPx: Float, expandedCornerPx: Float): Shape = object : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val t = ((size.height - compactHeightPx) / compactHeightPx).coerceIn(0f, 1f)
         val r = (compactHeightPx / 2f + (expandedCornerPx - compactHeightPx / 2f) * t).coerceAtMost(size.height / 2f)
-        val top = CornerRadius(r * (1f - progress))
+        val topCorner = surfaceTopCornerPx(size.height, compactHeightPx, compactTopCornerPx, expandedCornerPx)
+        val top = CornerRadius(topCorner * (1f - progress))
         val bottom = CornerRadius(r)
         return Outline.Rounded(RoundRect(size.toRect(), top, top, bottom, bottom))
     }
@@ -2246,3 +2270,4 @@ private const val COLLAPSE_EASE_POWER = 3f
 private fun collapseEased(p: Float): Float = 1f - (1f - p.coerceIn(0f, 1f)).pow(COLLAPSE_EASE_POWER)
 
 private fun collapseUneased(s: Float): Float = 1f - (1f - s.coerceIn(0f, 1f)).pow(1f / COLLAPSE_EASE_POWER)
+

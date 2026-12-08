@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
         <receiver
             android:name=".debug.FakeLiveUpdatesReceiver"
@@ -9,4 +10,25 @@
             </intent-filter>
         </receiver>
     </application>
+
+    <!--
+        Debug only: drop the custom permission declarations the release app already owns, so a dev
+        build can be installed side by side with it (INSTALL_FAILED_DUPLICATE_PERMISSION otherwise).
+        The uses-permission entries the code needs stay intact.
+    -->
+    <permission
+        android:name="com.sameerasw.permission.ESSENTIALS_AIRSYNC_BRIDGE"
+        tools:node="remove" />
+
+    <permission
+        android:name="eu.darken.porter.permission.API"
+        tools:node="remove" />
+
+    <permission
+        android:name="moe.shizuku.manager.permission.API_V23"
+        tools:node="remove" />
+
+    <permission
+        android:name="moe.shizuku.privileged.api.permission.BIND_SHIZUKU_SERVICE"
+        tools:node="remove" />
 </manifest>

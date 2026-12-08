@@ -49,6 +49,7 @@ import androidx.work.WorkManager
 import com.sameerasw.essentials.EssentialsApp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.island.service.CameraGeometryResolver
+import com.sameerasw.essentials.island.state.NotchShape
 import com.sameerasw.essentials.data.repository.CalendarRepository
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.data.repository.UpdateRepository
@@ -241,6 +242,11 @@ class MainViewModel : ViewModel() {
     val islandCameraOffsetX = mutableFloatStateOf(50f)
     val islandCameraOffsetY = mutableFloatStateOf(3f)
     val islandCameraSize = mutableFloatStateOf(1.0f)
+    val islandNotchShape = mutableStateOf(NotchShape.Auto)
+    val islandNotchWidth = mutableFloatStateOf(0f)
+    val islandNotchHeight = mutableFloatStateOf(0f)
+    val islandNotchCorner = mutableFloatStateOf(-1f)
+    val islandNotchOffsetY = mutableFloatStateOf(0f)
     val islandMaxWidth = mutableFloatStateOf(360f)
     val islandPeekWidth = mutableFloatStateOf(0f)
     val islandCutoutGap = mutableFloatStateOf(6f)
@@ -1005,6 +1011,20 @@ class MainViewModel : ViewModel() {
                     SettingsRepository.KEY_ISLAND_CAMERA_SIZE ->
                         islandCameraSize.floatValue = settingsRepository.getIslandCameraSize()
 
+                    SettingsRepository.KEY_ISLAND_NOTCH_SHAPE ->
+                        islandNotchShape.value = settingsRepository.getIslandNotchShape()
+
+                    SettingsRepository.KEY_ISLAND_NOTCH_WIDTH ->
+                        islandNotchWidth.floatValue = settingsRepository.getIslandNotchWidth()
+
+                    SettingsRepository.KEY_ISLAND_NOTCH_HEIGHT ->
+                        islandNotchHeight.floatValue = settingsRepository.getIslandNotchHeight()
+
+                    SettingsRepository.KEY_ISLAND_NOTCH_CORNER ->
+                        islandNotchCorner.floatValue = settingsRepository.getIslandNotchCorner()
+
+                    SettingsRepository.KEY_ISLAND_NOTCH_OFFSET_Y ->
+                        islandNotchOffsetY.floatValue = settingsRepository.getIslandNotchOffsetY()
                     SettingsRepository.KEY_ISLAND_MAX_WIDTH ->
                         islandMaxWidth.floatValue = settingsRepository.getIslandMaxWidth()
                     SettingsRepository.KEY_ISLAND_PEEK_WIDTH ->
@@ -2636,6 +2656,11 @@ class MainViewModel : ViewModel() {
         islandCameraOffsetX.floatValue = settingsRepository.getIslandCameraOffsetX()
         islandCameraOffsetY.floatValue = settingsRepository.getIslandCameraOffsetY()
         islandCameraSize.floatValue = settingsRepository.getIslandCameraSize()
+        islandNotchShape.value = settingsRepository.getIslandNotchShape()
+        islandNotchWidth.floatValue = settingsRepository.getIslandNotchWidth()
+        islandNotchHeight.floatValue = settingsRepository.getIslandNotchHeight()
+        islandNotchCorner.floatValue = settingsRepository.getIslandNotchCorner()
+        islandNotchOffsetY.floatValue = settingsRepository.getIslandNotchOffsetY()
         islandMaxWidth.floatValue = settingsRepository.getIslandMaxWidth()
         islandPeekWidth.floatValue = settingsRepository.getIslandPeekWidth()
         islandCutoutGap.floatValue = settingsRepository.getIslandCutoutGap()
@@ -5749,6 +5774,11 @@ class MainViewModel : ViewModel() {
         islandCameraOffsetX.floatValue = settingsRepository.getIslandCameraOffsetX()
         islandCameraOffsetY.floatValue = settingsRepository.getIslandCameraOffsetY()
         islandCameraSize.floatValue = settingsRepository.getIslandCameraSize()
+        islandNotchShape.value = settingsRepository.getIslandNotchShape()
+        islandNotchWidth.floatValue = settingsRepository.getIslandNotchWidth()
+        islandNotchHeight.floatValue = settingsRepository.getIslandNotchHeight()
+        islandNotchCorner.floatValue = settingsRepository.getIslandNotchCorner()
+        islandNotchOffsetY.floatValue = settingsRepository.getIslandNotchOffsetY()
         islandCameraPosition.value = settingsRepository.getIslandCameraPosition()
         isIslandAutoDetect.value = settingsRepository.isIslandAutoDetectEnabled()
         islandMaxWidth.floatValue = settingsRepository.getIslandMaxWidth()
@@ -6040,6 +6070,31 @@ class MainViewModel : ViewModel() {
     fun setIslandCameraSize(value: Float) {
         islandCameraSize.floatValue = value
         settingsRepository.setIslandCameraSize(value)
+    }
+
+    fun setIslandNotchShape(shape: NotchShape) {
+        islandNotchShape.value = shape
+        settingsRepository.setIslandNotchShape(shape)
+    }
+
+    fun setIslandNotchWidth(value: Float) {
+        islandNotchWidth.floatValue = value
+        settingsRepository.setIslandNotchWidth(value)
+    }
+
+    fun setIslandNotchHeight(value: Float) {
+        islandNotchHeight.floatValue = value
+        settingsRepository.setIslandNotchHeight(value)
+    }
+
+    fun setIslandNotchCorner(value: Float) {
+        islandNotchCorner.floatValue = value
+        settingsRepository.setIslandNotchCorner(value)
+    }
+
+    fun setIslandNotchOffsetY(value: Float) {
+        islandNotchOffsetY.floatValue = value
+        settingsRepository.setIslandNotchOffsetY(value)
     }
 
     fun setIslandPeekWidth(value: Float) {

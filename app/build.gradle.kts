@@ -123,6 +123,9 @@ android {
         buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "9")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Namespace for the custom EXTERNAL_CONTROL permission. The debug build overrides it so a
+        // dev build can be installed next to the release app without a permission group clash.
+        manifestPlaceholders["permissionNamespace"] = "com.sameerasw.essentials"
     }
 
     buildTypes {
@@ -137,6 +140,13 @@ android {
 //              )
 //           }
 //        end
+
+        // Side by side installable dev build: keeps the release package and its settings untouched.
+        debug {
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            manifestPlaceholders["permissionNamespace"] = "com.sameerasw.essentials.debug"
+        }
 
         release {
             isMinifyEnabled = true
